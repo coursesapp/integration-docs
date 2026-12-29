@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Integration API — دليل الربط</title>
+<style>
+:root{--bg:#fff;--side:#f7f8fa;--text:#1a2233;--muted:#5b6578;--line:#e4e7ee;--accent:#2352d8;--code:#0f172a;--codetext:#e2e8f0;--get:#0f7a4f;--post:#2352d8;--note:#fff8e6;--noteline:#e8b931}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.8 "Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+nav{background:var(--side);border-inline-end:1px solid var(--line);padding:28px 20px;position:sticky;top:0;height:100vh;overflow:auto}
+nav strong{display:block;font-size:18px;margin-bottom:18px}
+nav a{display:block;padding:6px 10px;border-radius:8px;color:var(--muted);text-decoration:none}
+nav a:hover,nav a:focus-visible{background:#e9edf6;color:var(--accent)}
+main{padding:40px clamp(18px,5vw,64px) 80px;max-width:920px}
+h1{font-size:32px;margin:0 0 8px}
+h2{font-size:22px;margin:52px 0 12px;padding-top:24px;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:22px 0 8px}
+p{margin:8px 0}
+.lead{color:var(--muted);font-size:18px}
+pre{direction:ltr;text-align:left;background:var(--code);color:var(--codetext);padding:16px 18px;border-radius:12px;overflow-x:auto;font:13.5px/1.7 Consolas,Menlo,monospace}
+code{font-family:Consolas,Menlo,monospace;font-size:.9em;direction:ltr;unicode-bidi:isolate}
+:not(pre)>code{background:#eef1f7;border-radius:5px;padding:1px 6px}
+.endpoint{direction:ltr;display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:12px 0;overflow-x:auto;white-space:nowrap}
+.m{color:#fff;font:700 12px/1 Consolas,monospace;padding:6px 10px;border-radius:6px}
+.get{background:var(--get)}.post{background:var(--post)}
+.note{background:var(--note);border-inline-start:4px solid var(--noteline);border-radius:8px;padding:12px 16px;margin:16px 0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:12px 0}
+th,td{text-align:right;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;background:var(--side)}
+@media (max-width:820px){.layout{display:block}nav{position:static;height:auto;border:0;border-bottom:1px solid var(--line)}nav a{display:inline-block}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav aria-label="أقسام الدليل">
+  <strong>Integration API</strong>
+  <a href="#start">البداية</a>
+  <a href="#auth">المصادقة</a>
+  <a href="#courses">قائمة الكورسات</a>
+  <a href="#students">البحث عن طالب</a>
+  <a href="#enroll">تفعيل كورس</a>
+  <a href="#errors">الأخطاء</a>
+</nav>
+<main>
+  <section id="start">
+    <h1>دليل الربط</h1>
+    <p class="lead">فعّل الكورسات لطلابك تلقائياً من السيستم الخاص بك.</p>
+    <h3>Base URL</h3>
+    <pre>https://me.genuisweb.com/app/integration</pre>
+    <p>خطوات الربط:</p>
+    <ol>
+      <li>اعرض الكورسات واحفظ <code>courseId</code> لكل كورس تبيعه.</li>
+      <li>(اختياري) تأكد من الطالب برقم الموبايل المسجل على المنصة.</li>
+      <li>بعد إتمام الدفع عندك، أرسل طلب التفعيل.</li>
+    </ol>
+    <p>الطالب لازم يكون مسجلاً على المنصة بالفعل.</p>
+  </section>
+
+  <section id="auth">
+    <h2>المصادقة</h2>
+    <p>كل طلب يحتاج المفتاح الخاص بشركتك في الـ header:</p>
+    <pre>x-api-key: YOUR_API_KEY</pre>
+    <div class="note">المفتاح سري، ويُستخدم <b>من السيرفر فقط</b>. لا تضعه في تطبيق موبايل أو كود صفحة ويب. لو تسرّب، اطلب منا إلغاءه وإصدار غيره.</div>
+  </section>
+
+  <section id="courses">
+    <h2>قائمة الكورسات</h2>
+    <div class="endpoint"><span class="m get">GET</span><code>/courses</code></div>
+    <pre>curl https://me.genuisweb.com/app/integration/courses \
+  -H "x-api-key: YOUR_API_KEY"</pre>
+    <h3>الرد</h3>
+<pre>{
+  "courses": [
+    {
+      "courseId": "65f1c0a2b4d1e2a3c4d5e6f7",
+      "title": "Math",
+      "price": 100,
+      "isFree": false,
+      "subject": "رياضيات",
+      "level": "one",
+      "department": "sec",
+      "teacherName": "…",
+      "photo": null,
+      "durationDays": 360
+    }
+  ]
+}</pre>
+    <p>الكورسات المخفية لا تظهر.</p>
+  </section>
+
+  <section id="students">
+    <h2>البحث عن طالب</h2>
+    <div class="endpoint"><span class="m get">GET</span><code>/students?mobile=01012345678</code></div>
+    <pre>curl "https://me.genuisweb.com/app/integration/students?mobile=01012345678" \
+  -H "x-api-key: YOUR_API_KEY"</pre>
+    <h3>الرد</h3>
+<pre>{
+  "students": [
+    { "studentId": "…", "name": "Ali Hassan", "level": "اولي", "department": "ثانوي" }
+  ]
+}</pre>
+    <p>يُقبل الرقم بأي صيغة (<code>010…</code> أو <code>+2010…</code>). وقد يرجع أكثر من طالب لو الرقم مسجل على أكثر من حساب.</p>
+  </section>
+
+  <section id="enroll">
+    <h2>تفعيل كورس</h2>
+    <div class="endpoint"><span class="m post">POST</span><code>/enrollments</code></div>
+    <pre>curl -X POST https://me.genuisweb.com/app/integration/enrollments \
+  -H "x-api-key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"orderId":"INV-1001","courseId":"65f1c0a2b4d1e2a3c4d5e6f7","mobile":"01012345678"}'</pre>
+    <div class="scroll"><table>
+      <tr><th>الحقل</th><th>مطلوب</th><th>الوصف</th></tr>
+      <tr><td><code>orderId</code></td><td>نعم</td><td>رقم العملية عندك (حتى 100 حرف)، مختلف لكل عملية شراء. لو انقطع الاتصال أعد الإرسال بنفس الرقم.</td></tr>
+      <tr><td><code>courseId</code></td><td>نعم</td><td>من قائمة الكورسات.</td></tr>
+      <tr><td><code>mobile</code></td><td>نعم</td><td>رقم الطالب المسجل على المنصة.</td></tr>
+      <tr><td><code>studentId</code></td><td>لا</td><td>فقط لو الرد كان <code>multiple_students</code>.</td></tr>
+    </table></div>
+    <h3>الرد <code>200</code></h3>
+<pre>{
+  "status": "enrolled",
+  "alreadyEnrolled": false,
+  "courseId": "65f1c0a2b4d1e2a3c4d5e6f7",
+  "student": { "studentId": "…", "name": "…", "level": "…", "department": "…" }
+}</pre>
+    <div class="scroll"><table>
+      <tr><th><code>status</code></th><th>المعنى</th></tr>
+      <tr><td><code>enrolled</code></td><td>تم التفعيل.</td></tr>
+      <tr><td><code>already_enrolled</code></td><td>الكورس عند الطالب من قبل ولم يتغير شيء (المدة لا تتجدد).</td></tr>
+      <tr><td><code>duplicate_order</code></td><td>نفس <code>orderId</code> نُفذ من قبل ولم يتغير شيء.</td></tr>
+    </table></div>
+    <p>إلغاء التفعيل يتم من لوحة التحكم.</p>
+  </section>
+
+  <section id="errors">
+    <h2>الأخطاء</h2>
+    <p>شكل الخطأ: <code>{ "error": "code" }</code></p>
+    <div class="scroll"><table>
+      <tr><th>HTTP</th><th><code>error</code></th><th>السبب</th></tr>
+      <tr><td>400</td><td><code>invalid_order_id</code><br><code>invalid_mobile</code><br><code>invalid_course_id</code><br><code>invalid_student_id</code></td><td>بيانات ناقصة أو غير صحيحة.</td></tr>
+      <tr><td>401</td><td><code>missing_api_key</code><br><code>invalid_api_key</code></td><td>المفتاح غير موجود أو غير صحيح.</td></tr>
+      <tr><td>403</td><td><code>company_disabled</code></td><td>الشركة موقوفة.</td></tr>
+      <tr><td>404</td><td><code>student_not_found</code><br><code>course_not_found</code></td><td>غير موجود في شركتك.</td></tr>
+      <tr><td>409</td><td><code>multiple_students</code></td><td>الرقم على أكثر من حساب. الرد فيه <code>students</code>، اختر وأعد الإرسال مع <code>studentId</code>.</td></tr>
+      <tr><td>409</td><td><code>order_id_already_used</code></td><td>نفس <code>orderId</code> استُخدم لطالب أو كورس مختلف.</td></tr>
+      <tr><td>429</td><td><code>rate_limited</code></td><td>أكثر من 600 طلب في 15 دقيقة.</td></tr>
+      <tr><td>500</td><td><code>server_error</code></td><td>أعد المحاولة بنفس <code>orderId</code>.</td></tr>
+    </table></div>
+  </section>
+</main>
+</div>
+</body>
+</html>
